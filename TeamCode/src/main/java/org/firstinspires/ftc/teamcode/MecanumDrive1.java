@@ -1,0 +1,122 @@
+package org.firstinspires.ftc.teamcode;
+
+
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
+/*
+Control Hub Ports
+Motors
+0:  -
+1:  -
+2:  -
+3:  -
+
+Servos
+0:
+1:
+2:
+3:
+Expansion Hub
+Motors
+0:
+1:
+2:
+3:
+
+
+
+
+
+
+
+
+
+ */
+
+public class MecanumDrive1 {
+
+    // Need 3 More Servo ?
+    private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor, beltMotor;
+    private Servo pollenServo, liftServo;
+    private IMU imu;
+    public void init(HardwareMap hwMap){
+
+
+// This takes the motors from the control hub and their exact name and imports it into the code
+frontLeftMotor = hwMap.get(DcMotorEx.class,"front_left_motor");
+frontRightMotor = hwMap.get(DcMotorEx.class,"front_right_motor");
+backLeftMotor = hwMap.get(DcMotorEx.class,"back_left_motor");
+backRightMotor = hwMap.get(DcMotorEx.class,"back_right_motor");
+launchMotor = hwMap.get(DcMotorEx.class,"launch_motor");
+turretMotor = hwMap.get(DcMotorEx.class,"turret_motor");
+intakeMotor = hwMap.get(DcMotorEx.class,"intake_motor");
+beltMotor = hwMap.get(DcMotorEx.class,"belt_motor");
+pollenServo = hwMap.get(Servo.class, "pollen_servo");
+liftServo = hwMap.get(Servo.class, "lift_servo");
+
+
+// These lines tell each motor what direction to go; FORWARD/REVERSE
+frontRightMotor.setDirection(DcMotorEx.Direction.FORWARD);
+frontLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
+backRightMotor.setDirection(DcMotorEx.Direction.FORWARD);
+backLeftMotor.setDirection(DcMotorEx.Direction.FORWARD);
+launchMotor.setDirection(DcMotorEx.Direction.FORWARD);
+turretMotor.setDirection(DcMotorEx.Direction.FORWARD);
+intakeMotor.setDirection(DcMotorEx.Direction.FORWARD);
+beltMotor.setDirection(DcMotorEx.Direction.REVERSE);
+
+// These lines tell the motors to follow the limiter of the internal encoder
+frontRightMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+frontLeftMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+backRightMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+backLeftMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+launchMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+turretMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+intakeMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+beltMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+// These change the range of the servo from its min/max
+pollenServo.scaleRange(0.1, 0.4);
+liftServo.scaleRange(0, 0.125);
+
+imu = hwMap.get(IMU.class, "imu");
+
+RevHubOrientationOnRobot RevOrientation = new RevHubOrientationOnRobot(
+RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+RevHubOrientationOnRobot.UsbFacingDirection.FORWARD);
+
+imu.initialize(new IMU.Parameters(RevOrientation));
+
+    }
+    public void drive(double forward, double strafe, double rotate){
+
+        double frontLeftPower = forward + strafe + rotate;
+        double frontRightPower = forward - strafe - rotate;
+        double backLeftPower = forward - strafe + rotate;
+        double backRightPower = forward + strafe - rotate;
+
+        double maxPower = 1;
+        double maxSpeed = 1;
+        // double maxLaunchSpeed = 0.2;
+
+        maxPower = Math.max(maxPower, Math.abs(frontRightPower));
+        maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
+        maxPower = Math.max(maxPower, Math.abs(backRightPower));
+        maxPower = Math.max(maxPower, Math.abs(backLeftPower));
+
+        frontRightMotor.setPower(maxSpeed * (frontRightPower / maxPower));
+        frontLeftMotor.setPower(maxSpeed * (frontLeftPower / maxPower));
+        backRightMotor.setPower(maxSpeed * (backRightPower / maxPower));
+        backLeftMotor.setPower(maxSpeed * (backLeftPower / maxPower));
+
+
+
+    }
+
+
+}

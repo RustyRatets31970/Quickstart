@@ -44,6 +44,14 @@ public class MecanumDrive1 {
     private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor, beltMotor;
     private Servo pollenServo, liftServo;
     private IMU imu;
+    static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
+    static final double     DRIVE_GEAR_REDUCTION    = 30;/* Not sure Yet*/
+    //static final double     WHEEL_CIRCUMFERENCE_MM  = 90.0 * 3.14; /*Not sure Yet*/
+
+    static final double     COUNTS_PER_WHEEL_REV    = COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION;
+    //static final double     COUNTS_PER_MM           = COUNTS_PER_WHEEL_REV / WHEEL_CIRCUMFERENCE_MM;
+
+    double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
     public void init(HardwareMap hwMap){
 
 
@@ -82,7 +90,7 @@ beltMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
 // These change the range of the servo from its min/max
 pollenServo.scaleRange(0.1, 0.4);
-liftServo.scaleRange(0, 0.125);
+liftServo.scaleRange(0, 0.5);
 
 imu = hwMap.get(IMU.class, "imu");
 
@@ -102,17 +110,17 @@ imu.initialize(new IMU.Parameters(RevOrientation));
 
         double maxPower = 1;
         double maxSpeed = 1;
-        // double maxLaunchSpeed = 0.2;
 
         maxPower = Math.max(maxPower, Math.abs(frontRightPower));
         maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
         maxPower = Math.max(maxPower, Math.abs(backRightPower));
         maxPower = Math.max(maxPower, Math.abs(backLeftPower));
 
-        frontRightMotor.setPower(maxSpeed * (frontRightPower / maxPower));
-        frontLeftMotor.setPower(maxSpeed * (frontLeftPower / maxPower));
-        backRightMotor.setPower(maxSpeed * (backRightPower / maxPower));
-        backLeftMotor.setPower(maxSpeed * (backLeftPower / maxPower));
+        frontRightMotor.setVelocity(maxSpeed * (frontRightPower / maxPower) * TPS);
+        frontLeftMotor.setVelocity(maxSpeed * (frontLeftPower / maxPower) * TPS);
+        backRightMotor.setVelocity(maxSpeed * (backRightPower / maxPower) * TPS);
+        backLeftMotor.setVelocity(maxSpeed * (backLeftPower / maxPower) * TPS);
+        // setPower has been changed to setVelocity for mecanum drive.
 
 
 

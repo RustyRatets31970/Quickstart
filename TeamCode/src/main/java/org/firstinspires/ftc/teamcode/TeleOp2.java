@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive1;
 
@@ -36,19 +37,20 @@ public class TeleOp2 extends OpMode {
 
 
     MecanumDrive1 drive = new MecanumDrive1();
+    ElapsedTime clock = new ElapsedTime();
     private DcMotorEx launchMotor, intakeMotor, turretMotor, beltMotor;
      private Servo pollenServo, liftServo;
     double forward, strafe, rotate;
 
 
-    static final double     COUNTS_PER_MOTOR_REV    = 28.0;
-    static final double     DRIVE_GEAR_REDUCTION    = 30.24;
-    static final double     WHEEL_CIRCUMFERENCE_MM  = 90.0 * 3.14;
+    static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
+    static final double     DRIVE_GEAR_REDUCTION    = 30;/* Not sure Yet*/
+    //static final double     WHEEL_CIRCUMFERENCE_MM  = 90.0 * 3.14; /*Not sure Yet*/
 
     static final double     COUNTS_PER_WHEEL_REV    = COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION;
-    static final double     COUNTS_PER_MM           = COUNTS_PER_WHEEL_REV / WHEEL_CIRCUMFERENCE_MM;
+    //static final double     COUNTS_PER_MM           = COUNTS_PER_WHEEL_REV / WHEEL_CIRCUMFERENCE_MM;
 
-    double TPS = (100/60) * COUNTS_PER_WHEEL_REV;
+    double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
 
     @Override
     public void init() {
@@ -103,32 +105,45 @@ public class TeleOp2 extends OpMode {
 
 // -------------Launch Motors-----------------//
         if(gamepad2.left_bumper){
-            launchMotor.setVelocity(0.5 /* TPS*/);
+            launchMotor.setVelocity(0.8 * TPS);/* 0.5 for setPower;*/
 // Nectar is closer to the front of the robot, so the power should be less.
 
         } else {
-            launchMotor.setVelocity(0);
+            launchMotor.setVelocity(0.8 * TPS); /* 0.5 for setPower; */
         }
 // ------------------------------------------//
-
+        telemetry.addData("Elapsed Time", clock.seconds());
 // -------------Intake/Belt Motor----------------//
         if(gamepad2.right_bumper){
             intakeMotor.setPower(0.7);
             beltMotor.setPower(0.5);
-
+            liftServo.setPosition(0.0);
             telemetry.addData("Powered", "Intake & Belt Motor");
+
         }
-        else {
+        else if(!gamepad2.a){
             intakeMotor.setPower(0.0);
             beltMotor.setPower(0.0);
+            liftServo.setPosition(0.4);
+
+
         }
+
 // -------------------------------------------//
+// --------- Intake Lift Mechanism -----------//
+    /* if(gamepad2.b){
+            liftServo.setPosition(0.3);}
+        else {liftServo.setPosition(0);}*/
+// --------------------------------------------//
 // -------------Turret----------------//
-        if(gamepad2.x){
-            turretMotor.setPower(0.07);
+        if(gamepad2.dpad_right){
+            turretMotor.setPower(0.25);
 
 
             telemetry.addData("Rotating Turret", "");
+        }
+        else if (gamepad2.dpad_left){
+            turretMotor.setPower(-0.25);
         }
         else {
             turretMotor.setPower(0.0);
@@ -143,29 +158,22 @@ public class TeleOp2 extends OpMode {
 if(gamepad2.a){
     pollenServo.setPosition(1);
     telemetry.addData("Launch Servo", "");
+
+
         }
         else {
-
+        clock.reset();
             pollenServo.setPosition(0);
+        }
+        if (clock.seconds() > 0.25){
+            intakeMotor.setPower(1);
+            beltMotor.setPower(1);
         }
         // ---------------------
         // 0 is start pos, 1 is open pos.
 // --------------------------------------------//
 
 
-// --------- Intake Lift Mechanism -----------//
-        if(gamepad2.b){
-            liftServo.setPosition(0.25);
-
-        }
-
-        else {
-            liftServo.setPosition(0);
-        }
-
-
-
-// --------------------------------------------//
 
 
 

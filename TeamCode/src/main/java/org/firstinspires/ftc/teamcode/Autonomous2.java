@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @Autonomous(name = "Auto (Move Forward)")
 public class Autonomous2 extends LinearOpMode {
 
-    private DcMotor frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor,beltMotor;
+    private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor,beltMotor;
     private Servo pollenServo, liftServo;
     ElapsedTime clock = new ElapsedTime();
     static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
@@ -82,8 +82,8 @@ public class Autonomous2 extends LinearOpMode {
         while (opModeIsActive() && (clock.seconds() < 5)) {
             telemetry.addData("Status", "Launching");
             telemetry.addData("Elapsed Time", clock.seconds());
-            //launchMotor.setVelocity(0.8 * TPS);/* 0.5 for setPower;*/
-            launchMotor.setPower(0.5);
+            launchMotor.setVelocity(0.8 * TPS);/* 0.5 for setPower;*/
+            //launchMotor.setPower(0.5);
             telemetry.update();
         }
         drive(0, 0, 0);
@@ -108,8 +108,8 @@ public class Autonomous2 extends LinearOpMode {
             beltMotor.setPower(1);
             telemetry.update();
         }
-        launchMotor.setPower(0);
-        //launchMotor.setVelocity(0.8 * TPS);
+        //launchMotor.setPower(0);
+        launchMotor.setVelocity(0.8 * TPS);
         drive(0, 0, 0);
         intakeMotor.setPower(0);
         beltMotor.setPower(0);
@@ -118,7 +118,7 @@ public class Autonomous2 extends LinearOpMode {
 
 
 clock.reset();
-
+/*
         drive(0, 1, 0);
         while (opModeIsActive() && (clock.seconds() < 0.5)) {
             telemetry.addData("Status", "Driving");
@@ -136,7 +136,7 @@ clock.reset();
             telemetry.update();
         }
         drive(0, 0, 0);
-
+*/
     }
 
 

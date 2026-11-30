@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 // @Disabled
-@Autonomous(name = "Auto (Move Forward)")
+@Autonomous(name = "Auto Test")
 public class Autonomous2 extends LinearOpMode {
 
     private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor,beltMotor;
@@ -118,9 +118,9 @@ public class Autonomous2 extends LinearOpMode {
 
 
 clock.reset();
-/*
+
         drive(0, 1, 0);
-        while (opModeIsActive() && (clock.seconds() < 0.5)) {
+        while (opModeIsActive() && (clock.seconds() < 0.25)) {
             telemetry.addData("Status", "Driving");
             telemetry.addData("Elapsed Time", clock.seconds());
             telemetry.update();
@@ -130,13 +130,13 @@ clock.reset();
         clock.reset();
 
         drive(1, 0, 0);
-        while (opModeIsActive() && (clock.seconds() < 0.7)) {
+        while (opModeIsActive() && (clock.seconds() < 0.5)) {
             telemetry.addData("Status", "Driving");
             telemetry.addData("Elapsed Time", clock.seconds());
             telemetry.update();
         }
         drive(0, 0, 0);
-*/
+
     }
 
 

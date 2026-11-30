@@ -82,7 +82,8 @@ public class Autonomous2 extends LinearOpMode {
         while (opModeIsActive() && (clock.seconds() < 5)) {
             telemetry.addData("Status", "Launching");
             telemetry.addData("Elapsed Time", clock.seconds());
-            //launchMotor.setVelocity(0.8 * TPS);
+            //launchMotor.setVelocity(0.8 * TPS);/* 0.5 for setPower;*/
+            launchMotor.setPower(0.5);
             telemetry.update();
         }
         drive(0, 0, 0);
@@ -95,7 +96,7 @@ public class Autonomous2 extends LinearOpMode {
             pollenServo.setPosition(1);
             telemetry.update();
         }
-        //launchMotor.setVelocity(0.8 * TPS);
+
         drive(0, 0, 0);
 
         clock.reset();
@@ -107,6 +108,7 @@ public class Autonomous2 extends LinearOpMode {
             beltMotor.setPower(1);
             telemetry.update();
         }
+        launchMotor.setPower(0);
         //launchMotor.setVelocity(0.8 * TPS);
         drive(0, 0, 0);
         intakeMotor.setPower(0);

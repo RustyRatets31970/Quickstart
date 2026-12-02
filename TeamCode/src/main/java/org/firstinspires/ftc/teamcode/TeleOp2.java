@@ -158,7 +158,7 @@ public class TeleOp2 extends OpMode {
         // 0 is start pos, 1 is open pos.
 if(gamepad2.a){
     pollenServo.setPosition(0.1); // was 0.4 before
-    pollenServo2.setPosition(0.1);
+    pollenServo2.setPosition(0.4);
     telemetry.addData("Launch Servo", "");
 
 
@@ -166,7 +166,7 @@ if(gamepad2.a){
         else {
         clock.reset();
             pollenServo.setPosition(0.4); // was 0.1 before
-            pollenServo2.setPosition(0.4);
+            pollenServo2.setPosition(0.1);
         }
         if (clock.seconds() > 0.25){
             intakeMotor.setPower(1);

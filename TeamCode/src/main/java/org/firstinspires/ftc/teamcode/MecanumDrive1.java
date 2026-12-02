@@ -42,7 +42,7 @@ public class MecanumDrive1 {
 
     // Need 3 More Servo ?
     private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor, beltMotor;
-    private Servo pollenServo, liftServo;
+    private Servo pollenServo, liftServo, pollenServo2;
     private IMU imu;
     static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
     static final double     DRIVE_GEAR_REDUCTION    = 30;/* Not sure Yet*/
@@ -65,6 +65,7 @@ turretMotor = hwMap.get(DcMotorEx.class,"turret_motor");
 intakeMotor = hwMap.get(DcMotorEx.class,"intake_motor");
 beltMotor = hwMap.get(DcMotorEx.class,"belt_motor");
 pollenServo = hwMap.get(Servo.class, "pollen_servo");
+pollenServo2 = hwMap.get(Servo.class, "pollen_servo2");
 liftServo = hwMap.get(Servo.class, "lift_servo");
 
 
@@ -89,7 +90,8 @@ intakeMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 beltMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
 // These change the range of the servo from its min/max
-pollenServo.scaleRange(0.1, 0.4);
+//pollenServo2.scaleRange(0.1, 0.4);
+//pollenServo.scaleRange(0.1, 0.4);
 liftServo.scaleRange(0, 0.5);
 
 imu = hwMap.get(IMU.class, "imu");

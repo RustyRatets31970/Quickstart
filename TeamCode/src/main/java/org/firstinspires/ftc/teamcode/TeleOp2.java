@@ -106,11 +106,11 @@ public class TeleOp2 extends OpMode {
 
 // -------------Launch Motors-----------------//
         if(gamepad2.left_bumper){
-            launchMotor.setVelocity(0.8 * TPS);/* 0.5 for setPower;*/
+            launchMotor.setVelocity(0.68 * TPS);/* 0.5 for setPower;*/
 // Nectar is closer to the front of the robot, so the power should be less.
 
         } else {
-            launchMotor.setVelocity(0.8 * TPS); /* 0.5 for setPower; */
+            launchMotor.setVelocity(0.68 * TPS); /* 0.5 for setPower; */
         }
 // ------------------------------------------//
         telemetry.addData("Elapsed Time", clock.seconds());
@@ -157,7 +157,7 @@ public class TeleOp2 extends OpMode {
 
         // 0 is start pos, 1 is open pos.
 if(gamepad2.a){
-    pollenServo.setPosition(0.1); // was 0.4 before
+    pollenServo.setPosition(0.1); // was 0.4 & 0.1 before
     pollenServo2.setPosition(0.4);
     telemetry.addData("Launch Servo", "");
 
@@ -168,9 +168,9 @@ if(gamepad2.a){
             pollenServo.setPosition(0.4); // was 0.1 before
             pollenServo2.setPosition(0.1);
         }
-        if (clock.seconds() > 0.25){
-            intakeMotor.setPower(1);
-            beltMotor.setPower(1);
+        if (clock.seconds() > 0.35){
+            intakeMotor.setPower(0.5);
+            beltMotor.setPower(0.5);
         }
         // ---------------------
         // 0 is start pos, 1 is open pos.

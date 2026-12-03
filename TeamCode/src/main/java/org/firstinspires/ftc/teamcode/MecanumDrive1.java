@@ -68,7 +68,7 @@ pollenServo = hwMap.get(Servo.class, "pollen_servo");
 pollenServo2 = hwMap.get(Servo.class, "pollen_servo2");
 liftServo = hwMap.get(Servo.class, "lift_servo");
 
-
+//
 // These lines tell each motor what direction to go; FORWARD/REVERSE
 frontRightMotor.setDirection(DcMotorEx.Direction.FORWARD);
 frontLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);

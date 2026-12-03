@@ -14,7 +14,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class Autonomous2 extends LinearOpMode {
 
     private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor,beltMotor;
-    private Servo pollenServo, liftServo;
+    private Servo pollenServo, liftServo, pollenServo2;
     ElapsedTime clock = new ElapsedTime();
     static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
     static final double     DRIVE_GEAR_REDUCTION    = 30;/* Not sure Yet*/
@@ -35,6 +35,7 @@ public class Autonomous2 extends LinearOpMode {
         intakeMotor = hardwareMap.get(DcMotorEx.class,"intake_motor");
         beltMotor = hardwareMap.get(DcMotorEx.class,"belt_motor");
         pollenServo = hardwareMap.get(Servo.class, "pollen_servo");
+        pollenServo2 = hardwareMap.get(Servo.class, "pollen_servo2");
         liftServo = hardwareMap.get(Servo.class, "lift_servo");
 
 
@@ -59,7 +60,6 @@ public class Autonomous2 extends LinearOpMode {
         beltMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
 // These change the range of the servo from its min/max
-        pollenServo.scaleRange(0.1, 0.4);
         liftServo.scaleRange(0, 0.5);
 
         imu = hardwareMap.get(IMU.class, "imu");
@@ -77,13 +77,14 @@ public class Autonomous2 extends LinearOpMode {
         waitForStart();
 
         clock.reset();
+        pollenServo.setPosition(0.4);
+        pollenServo2.setPosition(0.1);
 
         drive(0, 0, 0);
         while (opModeIsActive() && (clock.seconds() < 5)) {
             telemetry.addData("Status", "Launching");
             telemetry.addData("Elapsed Time", clock.seconds());
-            launchMotor.setVelocity(0.8 * TPS);/* 0.5 for setPower;*/
-            //launchMotor.setPower(0.5);
+            launchMotor.setVelocity(0.7 * TPS);/* 0.5 for setPower;*/
             telemetry.update();
         }
         drive(0, 0, 0);
@@ -93,7 +94,8 @@ public class Autonomous2 extends LinearOpMode {
         while (opModeIsActive() && (clock.seconds() < 0.25)) {
             telemetry.addData("Status", "Launching");
             telemetry.addData("Elapsed Time", clock.seconds());
-            pollenServo.setPosition(1);
+            pollenServo.setPosition(0.1);
+            pollenServo2.setPosition(0.4);
             telemetry.update();
         }
 
@@ -108,12 +110,13 @@ public class Autonomous2 extends LinearOpMode {
             beltMotor.setPower(1);
             telemetry.update();
         }
-        //launchMotor.setPower(0);
-        launchMotor.setVelocity(0.8 * TPS);
+
+        launchMotor.setVelocity(0.7 * TPS);
         drive(0, 0, 0);
         intakeMotor.setPower(0);
         beltMotor.setPower(0);
-        pollenServo.setPosition(0);
+        pollenServo.setPosition(0.4);
+        pollenServo2.setPosition(0.1);
 
 
 
@@ -157,11 +160,11 @@ clock.reset();
         maxPower = Math.max(maxPower, Math.abs(backRightPower));
         maxPower = Math.max(maxPower, Math.abs(backLeftPower));
 
-        frontRightMotor.setPower(maxSpeed * (frontRightPower / maxPower));
-        frontLeftMotor.setPower(maxSpeed * (frontLeftPower / maxPower));
-        backRightMotor.setPower(maxSpeed * (backRightPower / maxPower));
-        backLeftMotor.setPower(maxSpeed * (backLeftPower / maxPower));
-        // setPower needs to be changed to setVelocity, but it isn't working with LinearOpMode.
+        frontRightMotor.setVelocity(maxSpeed * (frontRightPower / maxPower) * TPS);
+        frontLeftMotor.setVelocity(maxSpeed * (frontLeftPower / maxPower) * TPS);
+        backRightMotor.setVelocity(maxSpeed * (backRightPower / maxPower) * TPS);
+        backLeftMotor.setVelocity(maxSpeed * (backLeftPower / maxPower) * TPS);
+
 
 
 

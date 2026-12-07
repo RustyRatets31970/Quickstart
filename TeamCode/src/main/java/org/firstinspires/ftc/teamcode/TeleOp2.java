@@ -13,16 +13,13 @@ import org.firstinspires.ftc.teamcode.MecanumDrive1;
 // @Disabled
 @TeleOp(name = "TeleOp: Qualifiers")
 /*
- Qualifier Needs:
+ Robot Needs:
   * Auto Rotating Turret
   If the Webcam/Limelight detects that a certain April Tag is x units away from 0 on the x-axis,
    the servo will rotate until it returns to 0. The camera will also track the distance away from an
    April Tag, and will change the speed of the flywheel.
 
-
- * Limelight Camera / Webcam
-
- * Autonomous Dead wheel Encoder / Position Calculator
+ * Camera / Webcam
 
  * Automatic distance calculation; convert into Power 1 < x > 0
 
@@ -187,5 +184,3 @@ if(gamepad2.a){
 
     }
 }
-
-

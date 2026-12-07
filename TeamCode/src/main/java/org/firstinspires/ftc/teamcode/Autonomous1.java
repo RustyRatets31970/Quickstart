@@ -9,8 +9,8 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Disabled
-@Autonomous(name = "Auto (Move Forward)")
+
+@Autonomous(name = "Auto (Move Sideways)")
 public class Autonomous1 extends LinearOpMode {
 
     private DcMotor frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,launchMotor2, intakeMotor;
@@ -63,7 +63,7 @@ pollenServo.scaleRange(0, 0.125);
         waitForStart();
 
         clock.reset();
-        drive(1, 0, 0);
+        drive(0, 1, 0);
         while (opModeIsActive() && (clock.seconds() < 0.5)) {
         telemetry.addData("Status", "Driving");
         telemetry.addData("Elapsed Time", clock.seconds());

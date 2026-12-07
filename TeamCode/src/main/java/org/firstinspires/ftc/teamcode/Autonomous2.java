@@ -9,7 +9,9 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-// @Disabled
+// Robot Auto Needs
+// * 2 1-tip auto start positions
+// * Autonomous Dead wheel Encoder / Position Calculator (Pedro Pathing)
 @Autonomous(name = "Auto Test")
 public class Autonomous2 extends LinearOpMode {
 

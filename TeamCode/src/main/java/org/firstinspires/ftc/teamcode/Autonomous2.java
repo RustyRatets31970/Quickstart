@@ -183,7 +183,10 @@ to drive itself
 
 
 
-
+Problem #1, happened at Spooky Scrimmage
+The mecanum drive wasn't working properly.
+Fix - I found that when I transferred the code onto the new computer,
+that a couple of lines were wrong, telling the robot to strafe when it was supposed to rotate.
 
 
 * */

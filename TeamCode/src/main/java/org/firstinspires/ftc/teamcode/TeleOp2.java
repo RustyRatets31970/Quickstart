@@ -65,8 +65,8 @@ public class TeleOp2 extends OpMode {
         liftServo = hardwareMap.get(Servo.class, "lift_servo");
 
         kP = 10;
-        kI = 0;
-        kD = 0;
+        kI = 1;
+        kD = 0.1;
         kF = 12;
 
         launchMotor.setVelocityPIDFCoefficients(kP, kI, kD, kF);
@@ -94,30 +94,25 @@ public class TeleOp2 extends OpMode {
             forward = (gamepad1.left_stick_y / 7);
             strafe = (-gamepad1.left_stick_x / 7);
             rotate = (-gamepad1.right_stick_x / 7);
-            telemetry.addData("Forward", forward);
-            telemetry.addData("Strafe", strafe);
-            telemetry.addData("Rotate", rotate);
             telemetry.addData("Slow Button" ,"Pressed");
         } else {
             forward = (gamepad1.left_stick_y);
             strafe = (-gamepad1.left_stick_x);
             rotate = (-gamepad1.right_stick_x);
-            telemetry.addData("Forward", forward);
-            telemetry.addData("Strafe", strafe);
-            telemetry.addData("Rotate", rotate);
-
-
             telemetry.addData("Slow Button", "Not Pressed");
         }
+        telemetry.addData("Forward", forward);
+        telemetry.addData("Strafe", strafe);
+        telemetry.addData("Rotate", rotate);
 // -------------------------------------------//
 
 // -------------Launch Motors-----------------//
         if(gamepad2.left_bumper){
             //launchMotor.setVelocity(0.68 * TPS);/* 0.5 for setPower;*/
-            launchMotor.setVelocity(0.68 * TPS);
+            launchMotor.setVelocity(0.665 * TPS);
 
         } else {
-            launchMotor.setVelocity(0.68 * TPS);
+            launchMotor.setVelocity(0.665 * TPS);
             //launchMotor.setVelocity(0.68 * TPS); /* 0.5 for setPower; */
         }
 // ------------------------------------------//
@@ -126,14 +121,14 @@ public class TeleOp2 extends OpMode {
         if(gamepad2.right_bumper){
             intakeMotor.setPower(0.7);
             beltMotor.setPower(0.5);
-            liftServo.setPosition(0.0);
+            liftServo.setPosition(0.4);
             telemetry.addData("Powered", "Intake & Belt Motor");
 
         }
         else if(!gamepad2.a){
             intakeMotor.setPower(0.0);
             beltMotor.setPower(0.0);
-            liftServo.setPosition(0.4);
+            liftServo.setPosition(0.0);
 
 
         }

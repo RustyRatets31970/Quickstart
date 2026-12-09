@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @Autonomous(name = "Auto (Move Sideways)")
 public class Autonomous1 extends LinearOpMode {
 
-    private DcMotor frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,launchMotor2, intakeMotor;
+    private DcMotor frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor, intakeMotor;
      private Servo pollenServo, liftServo;
     ElapsedTime clock = new ElapsedTime();
     private IMU imu;
@@ -23,7 +23,6 @@ public class Autonomous1 extends LinearOpMode {
         backLeftMotor = hardwareMap.get(DcMotor.class, "back_left_motor");
         backRightMotor = hardwareMap.get(DcMotor.class, "back_right_motor");
         launchMotor = hardwareMap.get(DcMotor.class, "launch_motor");
-        launchMotor2 = hardwareMap.get(DcMotor.class, "launch_motor2");
         intakeMotor = hardwareMap.get(DcMotor.class, "intake_motor");
         pollenServo = hardwareMap.get(Servo.class, "pollen_servo");
         liftServo = hardwareMap.get(Servo.class, "lift_servo");
@@ -33,7 +32,6 @@ public class Autonomous1 extends LinearOpMode {
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
         backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
         launchMotor.setDirection(DcMotor.Direction.FORWARD);
-        launchMotor2.setDirection(DcMotor.Direction.FORWARD);
         intakeMotor.setDirection(DcMotor.Direction.REVERSE);
 
         frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -41,7 +39,7 @@ public class Autonomous1 extends LinearOpMode {
         backRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launchMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 // These change the range of the servo from its min/max
@@ -64,7 +62,7 @@ pollenServo.scaleRange(0, 0.125);
 
         clock.reset();
         drive(0, 1, 0);
-        while (opModeIsActive() && (clock.seconds() < 0.5)) {
+        while (opModeIsActive() && (clock.seconds() < 0.35)) {
         telemetry.addData("Status", "Driving");
         telemetry.addData("Elapsed Time", clock.seconds());
         telemetry.update();
@@ -79,8 +77,8 @@ pollenServo.scaleRange(0, 0.125);
 
         double frontLeftPower = forward + strafe + rotate;
         double frontRightPower = forward - strafe - rotate;
-        double backLeftPower = forward - strafe - rotate;
-        double backRightPower = forward + strafe + rotate;
+        double backLeftPower = forward - strafe + rotate;
+        double backRightPower = forward + strafe - rotate;
 
         double maxPower = 1;
         double maxSpeed = 1;
@@ -99,15 +97,10 @@ pollenServo.scaleRange(0, 0.125);
 
 
     }
-    public void setLaunchMotorSpeed2(double launchSpeed2) {
-        launchMotor2.setPower(launchSpeed2);
-    }
-    public void setLaunchMotorSpeed(double launchSpeed){
-        launchMotor.setPower(launchSpeed);
-    }
-    public void setIntakeMotorSpeed(double intakeSpeed){
-        intakeMotor.setPower(intakeSpeed);
-    }
+
+
+
+
 
 
 

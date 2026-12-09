@@ -47,7 +47,10 @@ public class TeleOp2 extends OpMode {
     static final double     COUNTS_PER_WHEEL_REV    = COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION;
     //static final double     COUNTS_PER_MM           = COUNTS_PER_WHEEL_REV / WHEEL_CIRCUMFERENCE_MM;
 
-    double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
+    double kP, kI, kD, kF;
+
+    //double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
+    double TPS = 1867;
 
     @Override
     public void init() {
@@ -61,6 +64,13 @@ public class TeleOp2 extends OpMode {
         pollenServo2 = hardwareMap.get(Servo.class, "pollen_servo2");
         liftServo = hardwareMap.get(Servo.class, "lift_servo");
 
+        kP = 10;
+        kI = 0;
+        kD = 0;
+        kF = 12;
+
+        launchMotor.setVelocityPIDFCoefficients(kP, kI, kD, kF);
+        launchMotor.setPositionPIDFCoefficients(kP);
 
 
     }
@@ -84,17 +94,17 @@ public class TeleOp2 extends OpMode {
             forward = (gamepad1.left_stick_y / 7);
             strafe = (-gamepad1.left_stick_x / 7);
             rotate = (-gamepad1.right_stick_x / 7);
-            telemetry.addData("Forward", gamepad1.left_stick_y / 7);
-            telemetry.addData("Strafe", gamepad1.left_stick_x / 7);
-            telemetry.addData("Rotate", gamepad1.right_stick_x / 7);
+            telemetry.addData("Forward", forward);
+            telemetry.addData("Strafe", strafe);
+            telemetry.addData("Rotate", rotate);
             telemetry.addData("Slow Button" ,"Pressed");
         } else {
             forward = (gamepad1.left_stick_y);
             strafe = (-gamepad1.left_stick_x);
             rotate = (-gamepad1.right_stick_x);
-            telemetry.addData("Forward", gamepad1.left_stick_y);
-            telemetry.addData("Strafe", gamepad1.left_stick_x);
-            telemetry.addData("Rotate", gamepad1.right_stick_x);
+            telemetry.addData("Forward", forward);
+            telemetry.addData("Strafe", strafe);
+            telemetry.addData("Rotate", rotate);
 
 
             telemetry.addData("Slow Button", "Not Pressed");
@@ -103,11 +113,12 @@ public class TeleOp2 extends OpMode {
 
 // -------------Launch Motors-----------------//
         if(gamepad2.left_bumper){
-            launchMotor.setVelocity(0.68 * TPS);/* 0.5 for setPower;*/
-// Nectar is closer to the front of the robot, so the power should be less.
+            //launchMotor.setVelocity(0.68 * TPS);/* 0.5 for setPower;*/
+            launchMotor.setVelocity(0.68 * TPS);
 
         } else {
-            launchMotor.setVelocity(0.68 * TPS); /* 0.5 for setPower; */
+            launchMotor.setVelocity(0.68 * TPS);
+            //launchMotor.setVelocity(0.68 * TPS); /* 0.5 for setPower; */
         }
 // ------------------------------------------//
         telemetry.addData("Elapsed Time", clock.seconds());
@@ -183,4 +194,7 @@ if(gamepad2.a){
         drive.drive(forward, strafe, rotate);
 
     }
+
+
+
 }

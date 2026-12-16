@@ -58,10 +58,12 @@ pollenServo.scaleRange(0, 0.125);
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
+        liftServo.setPosition(0);
+
         waitForStart();
 
         clock.reset();
-        drive(0, 1, 0);
+        drive(0, 0.5, 0);
         while (opModeIsActive() && (clock.seconds() < 0.35)) {
         telemetry.addData("Status", "Driving");
         telemetry.addData("Elapsed Time", clock.seconds());

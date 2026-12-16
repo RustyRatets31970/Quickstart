@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -8,6 +9,10 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
+
+import org.firstinspires.ftc.robotcore.internal.system.Deadline;
+
+import java.util.concurrent.TimeUnit;
 /*
 Control Hub Ports
 Motors
@@ -43,6 +48,7 @@ public class MecanumDrive1 {
     // Need 3 More Servo ?
     private DcMotorEx frontLeftMotor, frontRightMotor, backLeftMotor, backRightMotor, launchMotor,turretMotor, intakeMotor, beltMotor;
     private Servo pollenServo, liftServo, pollenServo2;
+    private HuskyLens huskyLens;
     private IMU imu;
     static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
     static final double     DRIVE_GEAR_REDUCTION    = 30;/* Not sure Yet*/
@@ -52,9 +58,11 @@ public class MecanumDrive1 {
     //static final double     COUNTS_PER_MM           = COUNTS_PER_WHEEL_REV / WHEEL_CIRCUMFERENCE_MM;
 
     double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
+
+    private final int READ_PERIOD = 1;
     public void init(HardwareMap hwMap){
 
-
+        Deadline rateLimit = new Deadline(READ_PERIOD, TimeUnit.SECONDS);
 // This takes the motors from the control hub and their exact name and imports it into the code
 frontLeftMotor = hwMap.get(DcMotorEx.class,"front_left_motor");
 frontRightMotor = hwMap.get(DcMotorEx.class,"front_right_motor");
@@ -67,6 +75,7 @@ beltMotor = hwMap.get(DcMotorEx.class,"belt_motor");
 pollenServo = hwMap.get(Servo.class, "pollen_servo");
 pollenServo2 = hwMap.get(Servo.class, "pollen_servo2");
 liftServo = hwMap.get(Servo.class, "lift_servo");
+huskyLens = hwMap.get(HuskyLens.class, "huskylens");
 
 //
 // These lines tell each motor what direction to go; FORWARD/REVERSE
@@ -101,6 +110,7 @@ RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD);
 
 imu.initialize(new IMU.Parameters(RevOrientation));
+
 
     }
     public void drive(double forward, double strafe, double rotate){

@@ -137,33 +137,14 @@ public class TeleOp2 extends OpMode {
     @Override
     public void loop() {
 
-        if (!rateLimit.hasExpired()) {
-            return;
-        }
-        rateLimit.reset();
+        if (rateLimit.hasExpired()) {
+            rateLimit.reset();
 
-        /*
-         * All algorithms, except for LINE_TRACKING, return a list of Blocks where a
-         * Block represents the outline of a recognized object along with its ID number.
-         * ID numbers allow you to identify what the device saw.  See the HuskyLens documentation
-         * referenced in the header comment above for more information on IDs and how to
-         * assign them to objects.
-         *
-         * Returns an empty array if no objects are seen.
-         */
-        HuskyLens.Block[] blocks = huskyLens.blocks();
-        telemetry.addData("Block count", blocks.length);
-        for (int i = 0; i < blocks.length; i++) {
-            telemetry.addData("Block", blocks[i].toString());
-            /*
-             * Here inside the FOR loop, you could save or evaluate specific info for the currently recognized Bounding Box:
-             * - blocks[i].width and blocks[i].height   (size of box, in pixels)
-             * - blocks[i].left and blocks[i].top       (edges of box)
-             * - blocks[i].x and blocks[i].y            (center location)
-             * - blocks[i].id                           (Color ID)
-             *
-             * These values have Java type int (integer).
-             */
+            HuskyLens.Block[] blocks = huskyLens.blocks();
+            telemetry.addData("Block count", blocks.length);
+            for (int i = 0; i < blocks.length; i++) {
+                telemetry.addData("Block", blocks[i].toString());
+            }
         }
 
 // -------------- Auto Turret ------------ //
@@ -232,13 +213,13 @@ public class TeleOp2 extends OpMode {
 // --------------------------------------------//
 // -------------Turret----------------//
         if(gamepad2.dpad_right){
-            turretMotor.setPower(0.25);
+            turretMotor.setPower(-0.25);
 
 
             telemetry.addData("Rotating Turret", "");
         }
         else if (gamepad2.dpad_left){
-            turretMotor.setPower(-0.25);
+            turretMotor.setPower(0.25);
 
         }
         else {
@@ -265,8 +246,8 @@ if(gamepad2.a){
             pollenServo2.setPosition(0.1);
         }
         if (clock.seconds() > 0.35){
-            intakeMotor.setPower(1);
-            beltMotor.setPower(1);
+            intakeMotor.setPower(0.7);
+            beltMotor.setPower(0.5);
         }
         // ---------------------
         // 0 is start pos, 1 is open pos.

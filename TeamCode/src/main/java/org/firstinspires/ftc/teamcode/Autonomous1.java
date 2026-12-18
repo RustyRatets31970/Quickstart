@@ -117,6 +117,9 @@ find what needs to be configured and how. A.
 field is needed for testing if the robot is able
 to drive itself
 
+https://visualizer.pedropathing.com/
+http://192.168.43.1:10158/
+https://www.youtube.com/watch?v=YSukggRAsm4
 
 
 

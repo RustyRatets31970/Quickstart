@@ -1,14 +1,20 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.internal.system.Deadline;
 import org.firstinspires.ftc.teamcode.MecanumDrive1;
+
+import java.util.concurrent.TimeUnit;
 
 // @Disabled
 @TeleOp(name = "TeleOp: Qualifiers")
@@ -32,12 +38,17 @@ import org.firstinspires.ftc.teamcode.MecanumDrive1;
 
 public class TeleOp2 extends OpMode {
 
-
+    private final int READ_PERIOD = 1;
     MecanumDrive1 drive = new MecanumDrive1();
+    Deadline rateLimit = new Deadline(READ_PERIOD, TimeUnit.SECONDS);
+    private HuskyLens huskyLens;
     ElapsedTime clock = new ElapsedTime();
+    ElapsedTime timeDistance = new ElapsedTime();
     private DcMotorEx launchMotor, intakeMotor, turretMotor, beltMotor;
      private Servo pollenServo, liftServo, pollenServo2;
-    double forward, strafe, rotate;
+     private DistanceSensor distance;
+    public Servo light = null;
+    double forward, strafe, rotate, x;
 
 
     static final double     COUNTS_PER_MOTOR_REV    = 28.0; /* Not sure Yet*/
@@ -47,7 +58,11 @@ public class TeleOp2 extends OpMode {
     static final double     COUNTS_PER_WHEEL_REV    = COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION;
     //static final double     COUNTS_PER_MM           = COUNTS_PER_WHEEL_REV / WHEEL_CIRCUMFERENCE_MM;
 
-    double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
+    double kP, kI, kD, kF;
+    boolean S;
+
+    //double TPS = (150/60) * COUNTS_PER_WHEEL_REV;
+    double TPS = 1867;
 
     @Override
     public void init() {
@@ -60,7 +75,60 @@ public class TeleOp2 extends OpMode {
         pollenServo = hardwareMap.get(Servo.class, "pollen_servo");
         pollenServo2 = hardwareMap.get(Servo.class, "pollen_servo2");
         liftServo = hardwareMap.get(Servo.class, "lift_servo");
+        huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
+        light = hardwareMap.get(Servo.class, "RGB1");
+        distance = hardwareMap.get(DistanceSensor.class, "distance_sensor");
 
+        S = false;
+        kP = 7;
+        kI = 1;
+        kD = 0.1;
+        kF = 12;
+        light.setPosition(0.388);
+        launchMotor.setVelocityPIDFCoefficients(kP, kI, kD, kF);
+        launchMotor.setPositionPIDFCoefficients(kP);
+        /*
+         * This sample rate limits the reads solely to allow a user time to observe
+         * what is happening on the Driver Station telemetry.  Typical applications
+         * would not likely rate limit.
+         */
+
+
+        /*
+         * Immediately expire so that the first time through we'll do the read.
+         */
+        rateLimit.expire();
+
+        /*
+         * Basic check to see if the device is alive and communicating.  This is not
+         * technically necessary here as the HuskyLens class does this in its
+         * doInitialization() method which is called when the device is pulled out of
+         * the hardware map.  However, sometimes it's unclear why a device reports as
+         * failing on initialization.  In the case of this device, it's because the
+         * call to knock() failed.
+         */
+        if (!huskyLens.knock()) {
+            telemetry.addData(">>", "Problem communicating with " + huskyLens.getDeviceName());
+        } else {
+            telemetry.addData(">>", "Press start to continue");
+        }
+
+        /*
+         * The device uses the concept of an algorithm to determine what types of
+         * objects it will look for and/or what mode it is in.  The algorithm may be
+         * selected using the scroll wheel on the device, or via software as shown in
+         * the call to selectAlgorithm().
+         *
+         * The SDK itself does not assume that the user wants a particular algorithm on
+         * startup, and hence does not set an algorithm.
+         *
+         * Users, should, in general, explicitly choose the algorithm they want to use
+         * within the OpMode by calling selectAlgorithm() and passing it one of the values
+         * found in the enumeration HuskyLens.Algorithm.
+         *
+         * Other algorithm choices for FTC might be: OBJECT_RECOGNITION, COLOR_RECOGNITION or OBJECT_CLASSIFICATION.
+         */
+        huskyLens.selectAlgorithm(HuskyLens.Algorithm.TAG_RECOGNITION);
 
 
     }
@@ -69,6 +137,15 @@ public class TeleOp2 extends OpMode {
     @Override
     public void loop() {
 
+        if (rateLimit.hasExpired()) {
+            rateLimit.reset();
+
+            HuskyLens.Block[] blocks = huskyLens.blocks();
+            telemetry.addData("Block count", blocks.length);
+            for (int i = 0; i < blocks.length; i++) {
+                telemetry.addData("Block", blocks[i].toString());
+            }
+        }
 
 // -------------- Auto Turret ------------ //
 // Can't be done until it is built in the robot
@@ -84,30 +161,28 @@ public class TeleOp2 extends OpMode {
             forward = (gamepad1.left_stick_y / 7);
             strafe = (-gamepad1.left_stick_x / 7);
             rotate = (-gamepad1.right_stick_x / 7);
-            telemetry.addData("Forward", gamepad1.left_stick_y / 7);
-            telemetry.addData("Strafe", gamepad1.left_stick_x / 7);
-            telemetry.addData("Rotate", gamepad1.right_stick_x / 7);
+
             telemetry.addData("Slow Button" ,"Pressed");
         } else {
             forward = (gamepad1.left_stick_y);
             strafe = (-gamepad1.left_stick_x);
             rotate = (-gamepad1.right_stick_x);
-            telemetry.addData("Forward", gamepad1.left_stick_y);
-            telemetry.addData("Strafe", gamepad1.left_stick_x);
-            telemetry.addData("Rotate", gamepad1.right_stick_x);
-
-
             telemetry.addData("Slow Button", "Not Pressed");
         }
+        telemetry.addData("Forward", forward);
+        telemetry.addData("Strafe", strafe);
+        telemetry.addData("Rotate", rotate);
+
 // -------------------------------------------//
 
 // -------------Launch Motors-----------------//
         if(gamepad2.left_bumper){
-            launchMotor.setVelocity(0.68 * TPS);/* 0.5 for setPower;*/
-// Nectar is closer to the front of the robot, so the power should be less.
+            //launchMotor.setVelocity(0.68 * TPS);
+            launchMotor.setVelocity(0.63 * TPS);
 
         } else {
-            launchMotor.setVelocity(0.68 * TPS); /* 0.5 for setPower; */
+            launchMotor.setVelocity(0.63 * TPS);
+            //launchMotor.setVelocity(0.68 * TPS);
         }
 // ------------------------------------------//
         telemetry.addData("Elapsed Time", clock.seconds());
@@ -115,14 +190,17 @@ public class TeleOp2 extends OpMode {
         if(gamepad2.right_bumper){
             intakeMotor.setPower(0.7);
             beltMotor.setPower(0.5);
-            liftServo.setPosition(0.0);
+            liftServo.setPosition(0.35);
             telemetry.addData("Powered", "Intake & Belt Motor");
 
-        }
-        else if(!gamepad2.a){
+        } else if (gamepad2.y) {
+            intakeMotor.setPower(-0.2);
+            beltMotor.setPower(-0.2);
+
+        } else if(!gamepad2.a){
             intakeMotor.setPower(0.0);
             beltMotor.setPower(0.0);
-            liftServo.setPosition(0.4);
+            liftServo.setPosition(0);
 
 
         }
@@ -135,16 +213,18 @@ public class TeleOp2 extends OpMode {
 // --------------------------------------------//
 // -------------Turret----------------//
         if(gamepad2.dpad_right){
-            turretMotor.setPower(0.25);
+            turretMotor.setPower(-0.25);
 
 
             telemetry.addData("Rotating Turret", "");
         }
         else if (gamepad2.dpad_left){
-            turretMotor.setPower(-0.25);
+            turretMotor.setPower(0.25);
+
         }
         else {
             turretMotor.setPower(0.0);
+
 
         }
 // -------------------------------------------//
@@ -166,7 +246,7 @@ if(gamepad2.a){
             pollenServo2.setPosition(0.1);
         }
         if (clock.seconds() > 0.35){
-            intakeMotor.setPower(0.5);
+            intakeMotor.setPower(0.7);
             beltMotor.setPower(0.5);
         }
         // ---------------------
@@ -174,13 +254,32 @@ if(gamepad2.a){
 // --------------------------------------------//
 
 
+// -----------------------Distance Sensor --------------//
+        telemetry.addData("Distance", distance.getDistance(DistanceUnit.CM));
+        telemetry.addData("Time", timeDistance.seconds());
+        x = distance.getDistance(DistanceUnit.CM);
 
+        if (x < 10){
 
+        }
+        else {
+            timeDistance.reset();
+        }
 
+        if (timeDistance.seconds() > 0.4){
+            light.setPosition(0.5);
+        }
+        else {
+            light.setPosition(0);
+        }
+// ------------------------------------------------- //
 
 
 
         drive.drive(forward, strafe, rotate);
 
     }
+
+
+
 }

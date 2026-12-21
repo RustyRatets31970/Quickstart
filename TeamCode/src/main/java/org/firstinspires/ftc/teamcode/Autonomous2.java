@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 // Robot Auto Needs
 // * 2 1-tip auto start positions
 // * Autonomous Dead wheel Encoder / Position Calculator (Pedro Pathing)
+@Disabled
 @Autonomous(name = "Auto Test")
 public class Autonomous2 extends LinearOpMode {
 
@@ -183,7 +185,10 @@ to drive itself
 
 
 
-
+Problem #1, happened at Spooky Scrimmage
+The mecanum drive wasn't working properly.
+Fix - I found that when I transferred the code onto the new computer,
+that a couple of lines were wrong, telling the robot to strafe when it was supposed to rotate.
 
 
 * */
